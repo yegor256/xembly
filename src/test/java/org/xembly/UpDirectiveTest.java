@@ -35,6 +35,20 @@ final class UpDirectiveTest {
     }
 
     @Test
+    void jumpsFromAttributeToOwningElement() throws Exception {
+        MatcherAssert.assertThat(
+            "Cannot modify the owning element after moving up from its attribute",
+            XhtmlMatchers.xhtml(
+                new Xembler(
+                    new Directives().add("root").attr("id", "460")
+                        .xpath("/root/@id").strict(1).up().attr("done", "yes")
+                ).dom()
+            ),
+            XhtmlMatchers.hasXPath("/root[@id='460' and @done='yes']")
+        );
+    }
+
+    @Test
     void throwsWhenNoParents() {
         Assertions.assertThrows(
             ImpossibleModificationException.class,
