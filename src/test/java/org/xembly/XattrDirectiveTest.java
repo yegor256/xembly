@@ -5,9 +5,12 @@
 package org.xembly;
 
 import com.jcabi.matchers.XhtmlMatchers;
+import java.util.HashSet;
+import java.util.Set;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
 
@@ -34,6 +37,29 @@ final class XattrDirectiveTest {
             "Can't set attributes to current nodes",
             XhtmlMatchers.xhtml(dom),
             XhtmlMatchers.hasXPaths("/root[@bar = 2]")
+        );
+    }
+
+    @Test
+    void distinguishesDirectivesByAttributeName() throws Exception {
+        MatcherAssert.assertThat(
+            "Directives with different attribute names must not be equal",
+            new XattrDirective("first", "'value'"),
+            Matchers.not(
+                Matchers.equalTo(new XattrDirective("second", "'value'"))
+            )
+        );
+    }
+
+    @Test
+    void keepsDirectivesWithDifferentAttributeNamesInSet() throws Exception {
+        final Set<Directive> set = new HashSet<>(0);
+        set.add(new XattrDirective("first", "'value'"));
+        set.add(new XattrDirective("second", "'value'"));
+        MatcherAssert.assertThat(
+            "Set must keep directives with different attribute names",
+            set,
+            Matchers.hasSize(2)
         );
     }
 }
