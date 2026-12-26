@@ -20,7 +20,7 @@ import org.w3c.dom.Node;
  *
  * @since 0.28
  */
-@EqualsAndHashCode(of = "expr")
+@EqualsAndHashCode(of = { "name", "expr" })
 final class XattrDirective implements Directive {
 
     /**
