@@ -169,10 +169,8 @@ public final class Directives implements Iterable<Directive> {
                         break;
                     case Node.TEXT_NODE:
                     case Node.CDATA_SECTION_NODE:
-                        if (len == 1 && child.getNodeType() == Node.CDATA_SECTION_NODE) {
-                            dirs.cdata(child.getTextContent());
-                        } else if (len == 1) {
-                            dirs.set(child.getTextContent());
+                        if (len == 1) {
+                            Directives.copyText(dirs, child);
                         } else if (!child.getTextContent().trim().isEmpty()) {
                             throw new IllegalArgumentException(
                                 String.format(
@@ -566,6 +564,14 @@ public final class Directives implements Iterable<Directive> {
             );
         }
         return this;
+    }
+
+    private static void copyText(final Directives dirs, final Node child) {
+        if (child.getNodeType() == Node.CDATA_SECTION_NODE) {
+            dirs.cdata(child.getTextContent());
+        } else {
+            dirs.set(child.getTextContent());
+        }
     }
 
     private static <T> Collection<T> toCollection(final Iterable<T> itr) {
