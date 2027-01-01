@@ -169,7 +169,9 @@ public final class Directives implements Iterable<Directive> {
                         break;
                     case Node.TEXT_NODE:
                     case Node.CDATA_SECTION_NODE:
-                        if (len == 1) {
+                        if (len == 1 && child.getNodeType() == Node.CDATA_SECTION_NODE) {
+                            dirs.cdata(child.getTextContent());
+                        } else if (len == 1) {
                             dirs.set(child.getTextContent());
                         } else if (!child.getTextContent().trim().isEmpty()) {
                             throw new IllegalArgumentException(

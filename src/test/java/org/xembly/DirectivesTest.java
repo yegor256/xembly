@@ -7,6 +7,7 @@ package org.xembly;
 import com.jcabi.immutable.ArrayMap;
 import com.jcabi.matchers.XhtmlMatchers;
 import com.jcabi.xml.XMLDocument;
+import java.util.List;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.cactoos.experimental.Threads;
@@ -17,6 +18,7 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
+import org.w3c.dom.Node;
 
 /**
  * Test case for {@link Directives}.
@@ -218,6 +220,22 @@ final class DirectivesTest {
                 "/dudes/jeff[first and second]",
                 "/dudes/jeff/file[@a='x']/f[name='€']"
             )
+        );
+    }
+
+    @Test
+    void copiesLoneCdata() throws Exception {
+        final Document source = DocumentBuilderFactory.newInstance()
+            .newDocumentBuilder().newDocument();
+        final Node root = source.appendChild(source.createElement("root"));
+        root.appendChild(source.createCDATASection("a < b"));
+        final Node child = new Xembler(
+            new Directives().add("root").append(Directives.copyOf(root))
+        ).dom().getDocumentElement().getFirstChild();
+        MatcherAssert.assertThat(
+            "Can't preserve a CDATA section when copying",
+            List.of(child.getNodeType(), child.getNodeValue()),
+            Matchers.is(List.of(Node.CDATA_SECTION_NODE, "a < b"))
         );
     }
 
